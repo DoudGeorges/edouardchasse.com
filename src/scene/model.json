@@ -1,8 +1,8 @@
 {
-  "board": "/media/1dc66e7fed77/moteus-c1.glb",
+  "board": "/media/735c9fc8304b/moteus-c1.glb",
   "shadow": "/media/9baa61cb7c0f/shadow.webp",
   "ground": -0.1105526442527771,
-  "bytes": 2728896,
-  "triangles": 55104,
+  "bytes": 2717380,
+  "triangles": 54368,
   "drawCalls": 26
 }

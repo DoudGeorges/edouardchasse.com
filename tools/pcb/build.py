@@ -43,6 +43,24 @@ def executable(variable, name, windows_path):
     return str(found)
 
 
+def xt30_for_export(source):
+    # These two directions in the pinned STEP file set the angular seam of the
+    # pin elbows (toroidal surfaces #199 and #6347). With the seam on the trim,
+    # Open CASCADE meshes the inward-facing 270-degree complement of each bend.
+    # A half-turn moves only the parameter seam, preserving both 1 mm radii,
+    # the trim edges shared with the cylinders, and the checksummed original.
+    step, changes = re.subn(
+        r"(?m)^#(6409|6015) = DIRECTION [^;]+;",
+        r"#\1 = DIRECTION ( 'NONE', ( 0., 0., -1. ) ) ;",
+        source.read_text(encoding="utf-8"),
+    )
+    if changes != 2:
+        raise ValueError("Expected both XT30PW-M elbow reference directions.")
+    target = CACHE / source.name
+    target.write_text(step, encoding="utf-8")
+    return target
+
+
 def export_cad():
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
         list(pool.map(fetch_file, SOURCE["files"].items()))
@@ -58,6 +76,8 @@ def export_cad():
                       if option.is_file()), None)
         if solid is None:
             raise FileNotFoundError(f"Unresolved source model: {model}")
+        if solid == board.parent / "3d/XT30PW-M.step":
+            solid = xt30_for_export(solid)
         board_text = board_text.replace(f'(model "{model}"', f'(model "{solid.as_posix()}"')
     # The solid exporter does not expand every historical KiCad library alias.
     # Materialize a working copy, keeping the checksummed upstream CAD intact.
@@ -90,7 +110,10 @@ def main():
     parser.add_argument("--reuse-cad", action="store_true")
     options = parser.parse_args()
     CACHE.mkdir(parents=True, exist_ok=True)
-    if not options.reuse_cad:
+    assembly = CACHE / "assembly.glb"
+    connector = CACHE / "XT30PW-M.step"
+    if (not options.reuse_cad or not connector.is_file() or not assembly.is_file()
+            or assembly.stat().st_mtime_ns < connector.stat().st_mtime_ns):
         export_cad()
     if options.cad_only:
         return

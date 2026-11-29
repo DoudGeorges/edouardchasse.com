@@ -187,6 +187,8 @@ export async function createBoard(
     });
     key.shadow.camera.updateProjectionMatrix();
     key.shadow.mapSize.set(1024, 1024);
+    // About 0.05 mm in board space keeps the lit pin surfaces out of their own shadow.
+    key.shadow.bias = -0.00025;
     key.shadow.normalBias = 0.0008;
     key.shadow.radius = 2;
     key.shadow.blurSamples = 5;

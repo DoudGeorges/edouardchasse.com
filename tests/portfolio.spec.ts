@@ -667,6 +667,7 @@ test("the shared headings, undivided featured rows and text-only footer use the 
     ".masthead nav a",
     ".board-canvas",
     ".board-poster",
+    "#contact-heading",
     ".copyright",
     ".item-title a",
   ]) {
@@ -722,7 +723,7 @@ test("the shared headings, undivided featured rows and text-only footer use the 
   ).toBe(true);
   await expect(page.locator("#contact-heading")).toHaveCSS(
     "font-style",
-    "italic",
+    "normal",
   );
   await expect(page.locator(".project-list-compact li + li")).toHaveCSS(
     "border-top-width",
@@ -731,6 +732,10 @@ test("the shared headings, undivided featured rows and text-only footer use the 
   const homeFont = await page
     .locator(".name-title")
     .evaluate((el) => getComputedStyle(el).fontFamily);
+  await expect(page.locator("#contact-heading")).toHaveCSS(
+    "font-family",
+    homeFont,
+  );
   const tracking = async (selector: string) =>
     page.locator(selector).evaluate((el) => {
       const style = getComputedStyle(el);
@@ -783,6 +788,8 @@ test("the contact rows share the navigation edges and the same underline", async
   for (const [width, height] of [
     [320, 568],
     [390, 844],
+    [480, 844],
+    [481, 844],
     [568, 320],
     [1024, 768],
     [1440, 900],
@@ -839,6 +846,8 @@ test("the contact rows share the navigation edges and the same underline", async
             : primaryLinks.right - right,
         socialAlign:
           innerWidth <= 480 ? socials.left - left : socials.right - right,
+        linksGap: socials.top - primaryLinks.bottom,
+        copyrightGap: rect(".copyright").top - socials.bottom,
         baseline: baseline("#contact-heading") - baseline(".email"),
         rule: rule.content,
         free: last.top - first.bottom - gap,
@@ -851,7 +860,12 @@ test("the contact rows share the navigation edges and the same underline", async
       measured.socialAlign,
     ])
       expect(Math.abs(offset)).toBeLessThan(1);
-    if (width! > 480) expect(Math.abs(measured.baseline)).toBeLessThan(1);
+    if (width! <= 480) {
+      expect(measured.linksGap).toBeGreaterThan(0);
+      expect(measured.copyrightGap).toBeGreaterThan(measured.linksGap);
+    } else {
+      expect(Math.abs(measured.baseline)).toBeLessThan(1);
+    }
     expect(measured.rule).toBe("none");
     expect(measured.free).toBeCloseTo(0, 1);
     expect(new Set(measured.underline).size).toBe(1);

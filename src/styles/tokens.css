@@ -33,18 +33,24 @@
   --space-8: 4rem;
   --space-9: 6rem;
   --gutter: var(--space-8);
+  --gutter-left: calc(var(--gutter) + env(safe-area-inset-left, 0px));
+  --gutter-right: calc(var(--gutter) + env(safe-area-inset-right, 0px));
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
   --column-gap: var(--space-8);
   --section-space: var(--space-8);
   --row-space: var(--space-7);
   --feature-gap: var(--space-8);
   --end-gap: var(--space-4);
   --footer-padding: var(--space-7);
-  --footer-gap: calc(var(--space-5) + var(--space-1));
+  --footer-padding-bottom: calc(var(--footer-padding) + var(--safe-bottom));
+  --footer-gap: var(--space-5);
   --project-title-gap: var(--space-2);
   --meta-gap: var(--space-2);
   --caption-height: var(--space-6);
   --control-height: calc(var(--space-6) + var(--space-2));
-  --bar-height: calc(var(--space-8) + var(--space-4));
+  --nav-row-height: calc(var(--space-8) + var(--space-4));
+  --bar-height: calc(var(--nav-row-height) + var(--safe-top));
   --max-width: 94rem;
   --art-share: 0.58;
   --compact-art-share: 0.44;
@@ -61,8 +67,9 @@
   --contact-travel: 0px;
   /* Reserve the two contact rows, their gap and the outer padding during the reveal. */
   --contact-band: calc(
-    2 * var(--footer-padding) + var(--footer-gap) + var(--type-section) *
-      var(--leading-title) + var(--type-meta) * var(--leading-ui)
+    var(--footer-padding) + var(--footer-padding-bottom) + var(--footer-gap) +
+      var(--type-section) * var(--leading-title) + var(--type-meta) *
+      var(--leading-ui)
   );
   --stage-height: calc(var(--home-view) - var(--contact-band) - var(--space-1));
 }
@@ -70,7 +77,7 @@
   :root {
     --gutter: var(--space-7);
     --column-gap: var(--space-7);
-    --bar-height: var(--space-8);
+    --nav-row-height: var(--space-8);
   }
 }
 @media (max-width: 1120px) {
@@ -103,16 +110,16 @@
   :root {
     --feature-gap: var(--space-6);
     --footer-padding: var(--space-5);
-    --footer-gap: calc(var(--space-4) + var(--space-1));
+    --footer-gap: var(--space-4);
   }
 }
 @media (max-height: 620px) {
   :root {
     --feature-gap: var(--space-5);
     --end-gap: var(--space-3);
-    --bar-height: var(--space-8);
+    --nav-row-height: var(--space-8);
     --footer-padding: var(--space-4);
-    --footer-gap: var(--space-4);
+    --footer-gap: var(--space-3);
     --caption-height: var(--space-5);
   }
 }
@@ -121,21 +128,23 @@
     --feature-gap: var(--space-5);
     --end-gap: var(--space-2);
     --footer-padding: var(--space-3);
-    --footer-gap: var(--space-2);
+    --footer-gap: var(--space-1);
   }
 }
 @media (max-width: 480px) {
   :root {
+    --footer-link-gap: var(--space-1);
     --contact-band: calc(
-      2 * var(--footer-padding) + var(--footer-gap) + var(--type-section) *
-        var(--leading-title) + var(--type-lead) * var(--leading-ui) + 2 *
-        var(--type-meta) * var(--leading-ui) + 2 * var(--space-2)
+      var(--footer-padding) + var(--footer-padding-bottom) + var(--footer-gap) +
+        var(--type-section) * var(--leading-title) + var(--type-lead) *
+        var(--leading-ui) + 2 * var(--type-meta) * var(--leading-ui) +
+        var(--space-2) + var(--footer-link-gap)
     );
   }
 }
 @media (max-width: 480px) and (max-height: 780px) and (orientation: portrait) {
   :root {
     --footer-padding: var(--space-6);
-    --footer-gap: calc(var(--space-4) + var(--space-1));
+    --footer-gap: var(--space-4);
   }
 }

@@ -23,7 +23,8 @@ bpy.context.view_layer.update()
 
 def material(name, rgb, metallic, roughness):
     mat = bpy.data.materials.new(name)
-    mat.use_nodes = True
+    if mat.node_tree is None:
+        mat.use_nodes = True
     bsdf = mat.node_tree.nodes.get("Principled BSDF")
     bsdf.inputs["Base Color"].default_value = (*rgb, 1)
     bsdf.inputs["Metallic"].default_value = metallic
@@ -41,7 +42,7 @@ diode = material("Indicator lens", (.27, .36, .20), .04, .33)
 steel = material("Brushed steel", (.34, .36, .34), .87, .34)
 
 def board_material(side):
-    mat = material(side + " solder mask", (.025, .031, .026), 0, .37)
+    mat = material(side + " solder mask", (.025, .031, .026), 1, .37)
     nodes, links = mat.node_tree.nodes, mat.node_tree.links
     bsdf = nodes.get("Principled BSDF")
     def texture(kind, srgb=False):
@@ -52,8 +53,9 @@ def board_material(side):
     links.new(texture("color", True).outputs["Color"], bsdf.inputs["Base Color"])
     pack = nodes.new("ShaderNodeSeparateColor")
     links.new(texture("orm").outputs["Color"], pack.inputs["Color"])
+    # artwork.mjs already packs roughness in G and metalness in B. Bind the
+    # original image once so glTF samples both channels with the same sampler.
     links.new(pack.outputs["Green"], bsdf.inputs["Roughness"])
-    links.new(pack.outputs["Blue"], bsdf.inputs["Metallic"])
     norm = nodes.new("ShaderNodeNormalMap")
     links.new(texture("normal").outputs["Color"], norm.inputs["Color"])
     links.new(norm.outputs["Normal"], bsdf.inputs["Normal"])
@@ -119,7 +121,9 @@ def bake_board_occlusion():
         image = bpy.data.images.new(mat.name + " contact occlusion", width=size, height=size, alpha=False)
         image.colorspace_settings.name = "Non-Color"
         image.pixels.foreach_set(pixels.ravel())
-        image.pack()
+        image.filepath_raw = str(CACHE / (mat.name + "-occlusion.png"))
+        image.file_format = "PNG"
+        image.save()
         tex = mat.node_tree.nodes.new("ShaderNodeTexImage")
         tex.image = image
         output = mat.node_tree.nodes.new("ShaderNodeGroup")
@@ -221,6 +225,7 @@ link("Connectors and semiconductors", stationary.mesh("Components"))
 link("Gate driver package", driver.mesh("Laser-marked driver"))
 for obj in originals: bpy.data.objects.remove(obj, do_unlink=True)
 write_shadow(CACHE / "shadow.json", boxes)
-bpy.ops.export_scene.gltf(filepath=str(CACHE / "studio.glb"), export_format="GLB",
+bpy.ops.export_scene.gltf(filepath=str(CACHE / "studio.gltf"), export_format="GLTF_SEPARATE",
+                          export_keep_originals=True,
                           export_yup=True, export_cameras=False, export_lights=False,
                           export_animations=False, export_texcoords=True, export_normals=True)

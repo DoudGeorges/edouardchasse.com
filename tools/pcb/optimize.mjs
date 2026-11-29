@@ -7,22 +7,25 @@ import { cache, publish, writeJson } from "./media.mjs";
 
 const env = await ktxEnv();
 const cli = path.resolve("node_modules/@gltf-transform/cli/bin/cli.js");
-let from = path.join(cache, "studio.glb");
+const custom = process.argv.includes("--custom");
+let from = path.join(cache, custom ? "studio.glb" : "studio.gltf");
 function geometryStats(bytes) {
-  const glb = JSON.parse(
-    bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString(),
-  );
+  const json =
+    bytes.toString("ascii", 0, 4) === "glTF"
+      ? bytes.subarray(20, 20 + bytes.readUInt32LE(12))
+      : bytes;
+  const gltf = JSON.parse(json.toString("utf8"));
   let triangles = 0,
     drawCalls = 0;
-  for (const node of glb.nodes) {
+  for (const node of gltf.nodes) {
     if (node.mesh === undefined) continue;
     const attrs = node.extensions?.EXT_mesh_gpu_instancing?.attributes;
-    const count = attrs ? glb.accessors[Object.values(attrs)[0]].count : 1;
-    for (const prim of glb.meshes[node.mesh].primitives) {
+    const count = attrs ? gltf.accessors[Object.values(attrs)[0]].count : 1;
+    for (const prim of gltf.meshes[node.mesh].primitives) {
       if ((prim.mode ?? 4) !== 4)
         throw new Error("The board must contain triangle primitives.");
       triangles +=
-        (glb.accessors[prim.indices ?? prim.attributes.POSITION].count / 3) *
+        (gltf.accessors[prim.indices ?? prim.attributes.POSITION].count / 3) *
         count;
       drawCalls++;
     }
@@ -47,7 +50,7 @@ const stages = [
     : []),
   ["dedup"],
   ["instance", "--min", "2"],
-  ...(process.argv.includes("--custom") ? [["join"]] : []),
+  ...(custom ? [["join"]] : []),
   [
     "uastc",
     "--level",
@@ -129,7 +132,7 @@ await copyFile(
   "node_modules/meshoptimizer/LICENSE.md",
   "public/licenses/meshoptimizer.txt",
 );
-const name = process.argv.includes("--custom") ? "board.glb" : "moteus-c1.glb";
+const name = custom ? "board.glb" : "moteus-c1.glb";
 const spec = {
   board: await publish(name, bytes),
   shadow: await publish("shadow.webp", shadow),

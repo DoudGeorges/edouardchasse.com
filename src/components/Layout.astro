@@ -7,7 +7,6 @@ import palette from '../styles/palette.json';
 import '../styles/site.css';
 import sans from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
 import serif from '@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url';
-import serifItalic from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url';
 
 interface Props {
   title?: string;
@@ -30,7 +29,8 @@ const colors = Object.entries(palette).map(([name, color]) => `--${name}:${color
 <html lang="en" style={colors}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content={palette.green} media="(pointer: coarse)" />
     <meta name="theme-color" content={palette.paper} />
     <link rel="icon" type="image/png" sizes="512x512" href="/icons/pcb-board.png" />
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/pcb-board-32.png" />
@@ -41,7 +41,6 @@ const colors = Object.entries(palette).map(([name, color]) => `--${name}:${color
     {(noindex || homeEntry) && <meta name="robots" content="noindex, follow" />}
     <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin="anonymous" />
     <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin="anonymous" />
-    <link rel="preload" href={serifItalic} as="font" type="font/woff2" crossorigin="anonymous" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:site_name" content={profile.name} />
     <meta property="og:description" content={description} />
@@ -68,6 +67,19 @@ const colors = Object.entries(palette).map(([name, color]) => `--${name}:${color
       </main>
       <Contact entry={homeEntry === 'contact'} />
     </div>
-    <script>import '../navigation/sections';</script>
+    <script>
+      import '../navigation/sections';
+      import palette from '../styles/palette.json';
+
+      const touchTheme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"][media]')!;
+      if (matchMedia(touchTheme.media).matches) {
+        const contact = document.getElementById('contact')!;
+        new IntersectionObserver(([entry]) => {
+          if (!entry) return;
+          document.documentElement.toggleAttribute('data-paper-edge', !entry.isIntersecting);
+          touchTheme.content = entry.isIntersecting ? palette.green : palette.paper;
+        }, { rootMargin: '0px 0px -1px' }).observe(contact);
+      }
+    </script>
   </body>
 </html>

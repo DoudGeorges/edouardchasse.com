@@ -16,15 +16,6 @@
   src: url("@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2")
     format("woff2");
 }
-@font-face {
-  font-family: "Instrument Serif";
-  font-style: italic;
-  font-weight: 400;
-  font-display: swap;
-  src: url("@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2")
-    format("woff2");
-}
-
 :root {
   font: var(--regular) 100%/var(--leading-body) var(--sans);
   color: var(--ink);
@@ -121,13 +112,13 @@ canvas {
 .wrap {
   width: min(100%, var(--max-width));
   margin-inline: auto;
-  padding-inline: var(--gutter);
+  padding-inline: var(--gutter-left) var(--gutter-right);
 }
 .skip {
   position: fixed;
   z-index: 12;
-  left: var(--gutter);
-  top: var(--space-2);
+  left: var(--gutter-left);
+  top: calc(var(--space-2) + var(--safe-top));
   padding: var(--space-2) var(--space-4);
   background: var(--surface);
 }
@@ -147,6 +138,7 @@ canvas {
   z-index: 10;
   inset: 0 0 auto;
   height: var(--bar-height);
+  padding-top: var(--safe-top);
   background: var(--paper);
 }
 .masthead-inner {
@@ -160,7 +152,7 @@ canvas {
 .masthead-inner::after {
   content: "";
   position: absolute;
-  inset: auto var(--gutter) 0;
+  inset: auto var(--gutter-right) 0 var(--gutter-left);
   height: var(--rule);
   background: var(--line);
 }
@@ -265,7 +257,10 @@ canvas {
 .home-content {
   /* The board fits the right column and the visible paper above Contact. */
   --art-height: calc(
-    (min(100cqi, var(--max-width)) - 2 * var(--gutter) - var(--column-gap)) *
+    (
+        min(100cqi, var(--max-width)) - var(--gutter-left) -
+          var(--gutter-right) - var(--column-gap)
+      ) *
       var(--art-share) * 3 / 4 + var(--caption-height)
   );
   --panel-height: min(
@@ -616,7 +611,20 @@ canvas {
 .contact-inner {
   display: grid;
   gap: var(--footer-gap);
-  padding-block: var(--footer-padding);
+  padding-block: var(--footer-padding) var(--footer-padding-bottom);
+}
+/* The document canvas supplies the color beyond the scrollable bottom edge. */
+@media (pointer: coarse) {
+  :root {
+    background-color: var(--green);
+  }
+  :root[data-paper-edge],
+  main {
+    background-color: var(--paper);
+  }
+  body {
+    min-block-size: 100dvh;
+  }
 }
 .contact-row {
   display: flex;
@@ -625,7 +633,7 @@ canvas {
   gap: var(--space-2) var(--column-gap);
 }
 .contact .section-title {
-  font-style: italic;
+  font-style: normal;
   color: inherit;
 }
 .contact address {
@@ -759,10 +767,21 @@ canvas {
     gap: var(--space-1);
   }
 }
+@media (width > 480px) {
+  .contact-secondary {
+    flex-direction: row-reverse;
+  }
+}
 @media (max-width: 480px) {
+  .contact-inner {
+    row-gap: var(--footer-link-gap);
+  }
   .contact-row {
     flex-direction: column;
     align-items: flex-start;
+  }
+  .contact-secondary {
+    row-gap: var(--footer-gap);
   }
   .masthead nav {
     gap: var(--space-3);

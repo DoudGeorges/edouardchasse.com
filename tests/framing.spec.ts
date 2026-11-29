@@ -1,8 +1,18 @@
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
-import { Box3, PerspectiveCamera, Vector3 } from "three";
+import {
+  Box3,
+  Matrix3,
+  MeshBasicMaterial,
+  PerspectiveCamera,
+  Raycaster,
+  Vector3,
+} from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { BoardCamera } from "../src/scene/camera";
 import assets from "../src/scene/assets.json" with { type: "json" };
+import model from "../src/scene/model.json" with { type: "json" };
 import shots from "../src/scene/shots.json" with { type: "json" };
 
 declare global {
@@ -10,6 +20,68 @@ declare global {
     framingShifts: { total: number };
   }
 }
+
+test("both XT30 elbows in the published model follow their CAD arcs with outward normals", async ({
+  request,
+}) => {
+  test.skip(
+    !model.board.endsWith("/moteus-c1.glb"),
+    "These dimensions belong to the moteus-c1.",
+  );
+  const response = await request.get(model.board);
+  expect(response.ok()).toBe(true);
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const material = new MeshBasicMaterial();
+  loader.register(() => ({
+    name: "geometry-only",
+    loadMaterial: async () => material,
+  }));
+  const { scene } = await loader.parseAsync(
+    Uint8Array.from(await response.body()).buffer,
+    "",
+  );
+  scene.updateMatrixWorld(true);
+
+  // STEP dimensions in board space. The board is 38 mm wide. The two 1 mm
+  // radius pins turn around 1 mm centerlines on a 5 mm pitch.
+  const widthMm = 38;
+  for (const pinX of [-6.075 - 2.5, -6.075 + 2.5]) {
+    for (const bend of [0, 15, 30, 45, 60, 75, 90]) {
+      const t = (bend * Math.PI) / 180;
+      const center = new Vector3(pinX, 1.635 + Math.cos(t), 7 - Math.sin(t));
+      for (const section of [-60, 0, 60, 120, 150, 210, 240]) {
+        const a = (section * Math.PI) / 180;
+        const normal = new Vector3(
+          -Math.sin(a),
+          Math.cos(a) * Math.cos(t),
+          -Math.cos(a) * Math.sin(t),
+        );
+        const origin = center
+          .clone()
+          .addScaledVector(normal, 1.1)
+          .divideScalar(widthMm);
+        const probe = new Raycaster(
+          origin,
+          normal.clone().negate(),
+          0,
+          0.22 / widthMm,
+        );
+        const hit = probe.intersectObject(scene)[0];
+        expect(
+          hit?.normal,
+          `Pin ${pinX}, bend ${bend}, section ${section}`,
+        ).toBeDefined();
+        expect(Math.abs(hit!.distance * widthMm - 0.1)).toBeLessThan(0.04);
+        const worldNormal = hit!
+          .normal!.clone()
+          .applyNormalMatrix(
+            new Matrix3().getNormalMatrix(hit!.object.matrixWorld),
+          );
+        expect(worldNormal.dot(normal)).toBeGreaterThan(0.995);
+      }
+    }
+  }
+});
 
 test("the camera passes continuously through the composed views and settles at the endpoints", () => {
   const rig = new BoardCamera(

@@ -1,4 +1,15 @@
 import { expect, test } from "@playwright/test";
+import sharp from "sharp";
+import palette from "../src/styles/palette.json" with { type: "json" };
+
+const portfolioRoutes = [
+  "/",
+  "/projects/",
+  "/projects/chalkolate/",
+  "/projects/cashflux/",
+  "/projects/go-nogo/",
+  "/projects/daybetter-leds/",
+];
 
 function alignment() {
   const rect = (selector: string) =>
@@ -202,17 +213,9 @@ for (const viewport of [
       await page.addInitScript(() =>
         Object.defineProperty(navigator, "hardwareConcurrency", { value: 2 }),
       );
-      const pages = [
-        "/",
-        "/projects/",
-        "/projects/chalkolate/",
-        "/projects/cashflux/",
-        "/projects/go-nogo/",
-        "/projects/daybetter-leds/",
-      ];
       for (const motion of ["no-preference", "reduce"] as const) {
         await page.emulateMedia({ reducedMotion: motion });
-        for (const path of pages) {
+        for (const path of portfolioRoutes) {
           await page.goto(path);
           const result = await page.evaluate(async () => {
             await document.fonts.ready;
@@ -308,6 +311,134 @@ for (const viewport of [
           expect(result.reachable, path).toBe(true);
           expect(result.linkClearance, path).toBeGreaterThan(0);
         }
+      }
+    },
+  );
+}
+
+for (const [orientation, viewport, insets] of [
+  [
+    "portrait",
+    { width: 428, height: 926 },
+    { top: 47, right: 0, bottom: 34, left: 0 },
+  ],
+  [
+    "landscape",
+    { width: 926, height: 428 },
+    { top: 0, right: 47, bottom: 21, left: 47 },
+  ],
+] as const) {
+  test(
+    "Contact paints through the phone safe areas in " + orientation,
+    async ({ browser, browserName, baseURL }) => {
+      const context = await browser.newContext({
+        baseURL,
+        viewport,
+        screen: viewport,
+        hasTouch: true,
+        isMobile: browserName !== "firefox",
+        deviceScaleFactor: 1,
+      });
+      try {
+        const page = await context.newPage();
+        const issues: string[] = [];
+        page.on("pageerror", (error) => issues.push(error.message));
+        page.on("console", (message) => {
+          if (["error", "warning"].includes(message.type()))
+            issues.push(message.text());
+        });
+        if (browserName === "chromium") {
+          const session = await context.newCDPSession(page);
+          await session.send("Emulation.setSafeAreaInsetsOverride", { insets });
+        } else {
+          // Desktop WebKit and Gecko lack a native display cutout. Supply the
+          // device's CSS environment values while exercising the production rules.
+          await page.route("**/*.css", async (route) => {
+            const response = await route.fetch();
+            const body = (await response.text()).replace(
+              /env\(safe-area-inset-(top|right|bottom|left)(?:,[^)]*)?\)/g,
+              (_, side: keyof typeof insets) => insets[side] + "px",
+            );
+            await route.fulfill({ response, body });
+          });
+        }
+
+        const theme = page.locator('meta[name="theme-color"][media]');
+        const green = Buffer.from(palette.green.slice(1), "hex");
+        for (const path of [
+          ...portfolioRoutes,
+          "/404.html",
+          "/featured-projects/",
+          "/contact/",
+        ]) {
+          await page.goto(path);
+          await expect(page.locator('meta[name="viewport"]')).toHaveAttribute(
+            "content",
+            /viewport-fit=cover/,
+          );
+          await page.evaluate(() => document.fonts.ready);
+          await page.evaluate(() =>
+            scrollTo(0, document.documentElement.scrollHeight),
+          );
+          await expect(theme).toHaveAttribute("content", palette.green);
+          const layout = await page.evaluate(() => {
+            const rect = (selector: string) =>
+              document.querySelector(selector)!.getBoundingClientRect();
+            const css = (selector: string) =>
+              getComputedStyle(document.querySelector(selector)!);
+            const footer = rect("footer"),
+              row = rect(".contact-secondary");
+            return {
+              left: footer.left,
+              right: footer.right,
+              top: footer.top,
+              bottom: footer.bottom,
+              width: document.documentElement.scrollWidth,
+              leftInset: row.left,
+              rightInset: innerWidth - row.right,
+              navLeft: rect(".wordmark").left,
+              navRight: innerWidth - rect(".masthead nav").right,
+              topSafe: parseFloat(css(".masthead").paddingTop),
+              bottomSafe:
+                parseFloat(css(".contact-inner").paddingBottom) -
+                parseFloat(css(".contact-inner").paddingTop),
+              canvasColor: css("html").backgroundColor,
+              footerColor: css("footer").backgroundColor,
+            };
+          });
+          expect(layout.width, path).toBe(viewport.width);
+          expect(layout.left, path).toBe(0);
+          expect(layout.right, path).toBe(viewport.width);
+          expect(Math.abs(layout.bottom - viewport.height), path).toBeLessThan(
+            1,
+          );
+          const gutter = orientation === "portrait" ? 16 : 32;
+          expect(layout.leftInset, path).toBeCloseTo(layout.navLeft, 2);
+          expect(layout.rightInset, path).toBeCloseTo(layout.navRight, 2);
+          expect(layout.leftInset, path).toBeCloseTo(gutter + insets.left, 2);
+          expect(layout.rightInset, path).toBeCloseTo(gutter + insets.right, 2);
+          expect(layout.topSafe, path).toBe(insets.top);
+          expect(layout.bottomSafe, path).toBe(insets.bottom);
+          expect(layout.canvasColor, path).toBe(layout.footerColor);
+          const pixels = await sharp(await page.screenshot())
+            .removeAlpha()
+            .raw()
+            .toBuffer();
+          for (const y of [
+            Math.ceil((layout.top + layout.bottom) / 2),
+            viewport.height - 1,
+          ]) {
+            for (const x of [0, viewport.width - 1]) {
+              const offset = (y * viewport.width + x) * 3;
+              expect(pixels.subarray(offset, offset + 3), path).toEqual(green);
+            }
+          }
+          await page.evaluate(() => scrollTo(0, 0));
+          await expect(theme).toHaveAttribute("content", palette.paper);
+        }
+        expect(issues).toEqual([]);
+      } finally {
+        await context.close();
       }
     },
   );

@@ -12,12 +12,12 @@ const { entry = false } = Astro.props;
       <address><a class="email" draggable="false" href={`mailto:${profile.contact}`}>{profile.contact}</a></address>
     </div>
     <div class="contact-row contact-secondary">
-      <p class="copyright" draggable="false">© {new Date().getUTCFullYear()} {profile.name}</p>
       <address class="social-links inline-group">
         <a href={profile.github} draggable="false">GitHub</a>
         <InlineSeparator />
         <a href={profile.linkedin} draggable="false">LinkedIn</a>
       </address>
+      <p class="copyright" draggable="false">© {new Date().getUTCFullYear()} {profile.name}</p>
     </div>
   </div>
 </footer>
