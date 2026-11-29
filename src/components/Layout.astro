@@ -22,6 +22,8 @@ const { title, description = profile.intro, type = 'website', homeEntry, noindex
 const pageTitle = title ? `${title} · ${profile.name}` : profile.name;
 const path = Astro.url.pathname;
 const canonical = new URL(homeEntry ? '/' : path, Astro.site);
+const umamiScriptUrl = import.meta.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL;
+const umamiWebsiteId = import.meta.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
 const projectsCurrent = path === '/projects/' ? 'page' : path.startsWith('/projects/') ? 'location' : undefined;
 const colors = Object.entries(palette).map(([name, color]) => `--${name}:${color}`).join(';');
 ---
@@ -81,5 +83,22 @@ const colors = Object.entries(palette).map(([name, color]) => `--${name}:${color
         }, { rootMargin: '0px 0px -1px' }).observe(contact);
       }
     </script>
+    {process.env.NODE_ENV === 'production' && umamiScriptUrl && umamiWebsiteId && (
+      <script is:inline define:vars={{
+        scriptUrl: new URL(umamiScriptUrl, canonical.origin).href,
+        umamiWebsiteId, siteHost: canonical.hostname,
+      }}>
+        if (location.hostname === siteHost) {
+          document.addEventListener('DOMContentLoaded', () => {
+            const tracker = document.createElement('script');
+            tracker.async = true;
+            tracker.fetchPriority = 'low';
+            tracker.src = scriptUrl;
+            tracker.dataset.websiteId = umamiWebsiteId;
+            document.head.append(tracker);
+          }, { once: true });
+        }
+      </script>
+    )}
   </body>
 </html>

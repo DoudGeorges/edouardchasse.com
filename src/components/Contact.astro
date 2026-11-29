@@ -9,13 +9,13 @@ const { entry = false } = Astro.props;
   <div class="wrap contact-inner">
     <div class="contact-row contact-primary">
       <h2 class="section-title" id="contact-heading" draggable="false">Contact</h2>
-      <address><a class="email" draggable="false" href={`mailto:${profile.contact}`}>{profile.contact}</a></address>
+      <address><a class="email" draggable="false" href={`mailto:${profile.contact}`} data-umami-event="contact-email">{profile.contact}</a></address>
     </div>
     <div class="contact-row contact-secondary">
       <address class="social-links inline-group">
-        <a href={profile.github} draggable="false">GitHub</a>
+        <a href={profile.github} draggable="false" data-umami-event="contact-github">GitHub</a>
         <InlineSeparator />
-        <a href={profile.linkedin} draggable="false">LinkedIn</a>
+        <a href={profile.linkedin} draggable="false" data-umami-event="contact-linkedin">LinkedIn</a>
       </address>
       <p class="copyright" draggable="false">© {new Date().getUTCFullYear()} {profile.name}</p>
     </div>

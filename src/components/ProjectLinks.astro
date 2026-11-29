@@ -6,6 +6,6 @@ const { project } = Astro.props;
 const labels = { devpost: 'View Devpost', paper: 'View Paper' } as const;
 ---
 <div class="project-links inline-group">
-  <a class="text-link" href={project.source}>View GitHub</a>
-  {project.evidence && <><InlineSeparator /><a class="text-link" href={project.evidence.url}>{labels[project.evidence.kind]}</a></>}
+  <a class="text-link" href={project.source} data-umami-event="project-github">View GitHub</a>
+  {project.evidence && <><InlineSeparator /><a class="text-link" href={project.evidence.url} data-umami-event={`project-${project.evidence.kind}`}>{labels[project.evidence.kind]}</a></>}
 </div>

@@ -17,13 +17,13 @@ const projects = [
     "chalkolate",
     "Chalkolate",
     "McGill CodeJam 16",
-    ["View Devpost", "https://devpost.com/software/chalkolate"],
+    ["View Devpost", "https://devpost.com/software/chalkolate", "project-devpost"],
   ],
   [
     "cashflux",
     "CashFlux",
     "MPC Hacks",
-    ["View Devpost", "https://devpost.com/software/mpc-hacks-2026"],
+    ["View Devpost", "https://devpost.com/software/mpc-hacks-2026", "project-devpost"],
   ],
   [
     "go-nogo",
@@ -32,6 +32,7 @@ const projects = [
     [
       "View Paper",
       "https://github.com/DoudGeorges/go-nogo/blob/main/paper.pdf",
+      "project-paper",
     ],
   ],
   ["daybetter-leds", "DayBetter BLE Controller", "Independent"],
@@ -284,7 +285,7 @@ test("home, the complete index, project details and contact form one navigation 
   ) {
     const [slug, , , evidence] = project;
     const expected = [
-      ["View GitHub", "https://github.com/DoudGeorges/" + slug],
+      ["View GitHub", "https://github.com/DoudGeorges/" + slug, "project-github"],
       ...(evidence ? [evidence] : []),
     ] as const;
     const links = scope.locator(".project-links a");
@@ -292,8 +293,10 @@ test("home, the complete index, project details and contact form one navigation 
       expected.length - 1,
     );
     await expect(links).toHaveText(expected.map(([label]) => label));
-    for (const [index, [, href]] of expected.entries())
+    for (const [index, [, href, event]] of expected.entries()) {
       await expect(links.nth(index)).toHaveAttribute("href", href);
+      await expect(links.nth(index)).toHaveAttribute("data-umami-event", event);
+    }
   }
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
@@ -379,17 +382,16 @@ test("home, the complete index, project details and contact form one navigation 
     .getByRole("link", { name: "Contact" })
     .click();
   await expect(page.locator("#contact")).toBeInViewport();
-  await expect(page.locator(".email")).toHaveAttribute(
-    "href",
-    "mailto:edouard.chasse@gmail.com",
-  );
-  await expect(
-    page.getByRole("link", { name: "GitHub", exact: true }),
-  ).toHaveAttribute("href", "https://github.com/DoudGeorges");
-  await expect(page.getByRole("link", { name: "LinkedIn" })).toHaveAttribute(
-    "href",
-    "https://www.linkedin.com/in/edouardchasse/",
-  );
+  const contacts = [
+    ["edouard.chasse@gmail.com", "mailto:edouard.chasse@gmail.com", "contact-email"],
+    ["GitHub", "https://github.com/DoudGeorges", "contact-github"],
+    ["LinkedIn", "https://www.linkedin.com/in/edouardchasse/", "contact-linkedin"],
+  ] as const;
+  for (const [name, href, event] of contacts) {
+    const link = page.locator("#contact").getByRole("link", { name, exact: true });
+    await expect(link).toHaveAttribute("href", href);
+    await expect(link).toHaveAttribute("data-umami-event", event);
+  }
 });
 
 test("project metadata has equal space around the dot and cards share a title gap", async ({
@@ -961,6 +963,9 @@ test("small screens reflow, keyboard access and script-free navigation work", as
 test("new routes, existing bookmarks, cache headers and 404s", async ({
   request,
 }) => {
+  expect((await request.get("/stats/api/send")).status()).toBe(405);
+  expect((await request.post("/stats/script.js")).status()).toBe(405);
+  expect((await request.get("/stats/login")).status()).toBe(404);
   for (const slug of ["go-nogo", "daybetter-leds"]) {
     const old = await request.get("/work/" + slug + "/", { maxRedirects: 0 });
     expect(old.status()).toBe(301);
