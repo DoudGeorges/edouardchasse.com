@@ -1,0 +1,20 @@
+{
+  "posters": [
+    {
+      "small": "/media/4040dfc0a6f0/overview-640.webp",
+      "large": "/media/36d0230b5bf9/overview-1280.webp"
+    },
+    {
+      "small": "/media/a5c150e6865c/component-side-640.webp",
+      "large": "/media/f3b7f92fe351/component-side-1280.webp"
+    },
+    {
+      "small": "/media/fb9a765eb8d2/plan-640.webp",
+      "large": "/media/6bbc84dead26/plan-1280.webp"
+    },
+    {
+      "small": "/media/d2e1d7d83f2c/rest-640.webp",
+      "large": "/media/96cb6cc6a156/rest-1280.webp"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props { date: CollectionEntry<'projects'>['data']['date']; }
+const { date: { start, end } } = Astro.props;
+const format = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const label = (month: string) => format.format(new Date(month + '-01T00:00:00Z'));
+---
+<span class="date-value"><time datetime={start}>{label(start)}</time>{end && end !== start && <> to <time datetime={end}>{label(end)}</time></>}</span>

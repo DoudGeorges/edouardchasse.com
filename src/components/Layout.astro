@@ -1,0 +1,73 @@
+---
+import Contact from './Contact.astro';
+import profile from '../data/profile.json';
+import hardware from '../data/hardware.json';
+import assets from '../scene/assets.json';
+import palette from '../styles/palette.json';
+import '../styles/site.css';
+import sans from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
+import serif from '@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url';
+import serifItalic from '@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2?url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  type?: 'website' | 'article';
+  image?: { src: string; alt: string };
+  homeEntry?: 'featured-projects' | 'contact';
+  noindex?: boolean;
+}
+const { title, description = profile.intro, type = 'website', homeEntry, noindex = false,
+  image = { src: assets.posters[0]!.large, alt: hardware.alt },
+} = Astro.props;
+const pageTitle = title ? `${title} · ${profile.name}` : profile.name;
+const path = Astro.url.pathname;
+const canonical = new URL(homeEntry ? '/' : path, Astro.site);
+const projectsCurrent = path === '/projects/' ? 'page' : path.startsWith('/projects/') ? 'location' : undefined;
+const colors = Object.entries(palette).map(([name, color]) => `--${name}:${color}`).join(';');
+---
+<!doctype html>
+<html lang="en" style={colors}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content={palette.paper} />
+    <link rel="icon" type="image/png" sizes="512x512" href="/icons/pcb-board.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/pcb-board-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/pcb-board-touch.png" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {(noindex || homeEntry) && <meta name="robots" content="noindex, follow" />}
+    <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin="anonymous" />
+    <link rel="preload" href={serifItalic} as="font" type="font/woff2" crossorigin="anonymous" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:image" content={new URL(image.src, Astro.site).href} />
+    <meta property="og:image:alt" content={image.alt} />
+  </head>
+  <body id="top" tabindex="-1">
+    <a class="skip" href={noindex ? '' : canonical.pathname} data-scroll-to="main" draggable="false" tabindex="0">Skip to Content</a>
+    <header class="masthead">
+      <div class="wrap masthead-inner">
+        <a class="wordmark" href="/" data-scroll-to={path === '/' ? 'top' : undefined} data-astro-prefetch draggable="false">{profile.name}</a>
+        <nav aria-label="Main Navigation">
+          <a href="/" data-scroll-to={path === '/' ? 'top' : undefined} aria-current={path === '/' || homeEntry ? 'page' : undefined} data-astro-prefetch="viewport" draggable="false">Home</a>
+          <a href="/projects/" data-scroll-to={path === '/projects/' ? 'top' : undefined} aria-current={projectsCurrent} data-astro-prefetch="viewport" draggable="false">Projects</a>
+        </nav>
+      </div>
+    </header>
+    <div class:list={['site-content', { 'home-content': canonical.pathname === '/' }]}>
+      <main id="main" tabindex="-1">
+        {!homeEntry && <noscript><span class="content-start" tabindex="-1" autofocus>Main Content</span></noscript>}
+        <slot />
+      </main>
+      <Contact entry={homeEntry === 'contact'} />
+    </div>
+    <script>import '../navigation/sections';</script>
+  </body>
+</html>

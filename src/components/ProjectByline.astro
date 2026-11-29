@@ -1,0 +1,12 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ProjectDate from './ProjectDate.astro';
+import InlineSeparator from './InlineSeparator.astro';
+interface Props { project: CollectionEntry<'projects'>['data']; }
+const { project } = Astro.props;
+---
+<p class="project-meta inline-group">
+  <span class="project-context">{project.context}</span>
+  <InlineSeparator />
+  <ProjectDate date={project.date} />
+</p>

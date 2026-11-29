@@ -1,0 +1,17 @@
+---
+import { getProjects } from '../../data/projects';
+import Layout from '../../components/Layout.astro';
+import ProjectList from '../../components/ProjectList.astro';
+import ProjectBreadcrumbs from '../../components/ProjectBreadcrumbs.astro';
+
+const projects = await getProjects();
+---
+<Layout title="Projects" description="Engineering and software projects by Édouard Chassé, with technical notes, source code and research.">
+  <div class="wrap page">
+    <ProjectBreadcrumbs />
+    <header class="index-heading">
+      <h1 class="display-title" draggable="false">Projects</h1>
+    </header>
+    <ProjectList projects={projects} />
+  </div>
+</Layout>

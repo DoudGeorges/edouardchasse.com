@@ -1,0 +1,23 @@
+---
+import profile from '../data/profile.json';
+import InlineSeparator from './InlineSeparator.astro';
+interface Props { entry?: boolean; }
+const { entry = false } = Astro.props;
+---
+<footer class="contact" id="contact" aria-labelledby="contact-heading" tabindex="-1"
+  autofocus={entry} data-section-entry={entry || undefined}>
+  <div class="wrap contact-inner">
+    <div class="contact-row contact-primary">
+      <h2 class="section-title" id="contact-heading" draggable="false">Contact</h2>
+      <address><a class="email" draggable="false" href={`mailto:${profile.contact}`}>{profile.contact}</a></address>
+    </div>
+    <div class="contact-row contact-secondary">
+      <p class="copyright" draggable="false">© {new Date().getUTCFullYear()} {profile.name}</p>
+      <address class="social-links inline-group">
+        <a href={profile.github} draggable="false">GitHub</a>
+        <InlineSeparator />
+        <a href={profile.linkedin} draggable="false">LinkedIn</a>
+      </address>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,10 @@
+---
+import Home from '../components/Home.astro';
+
+export function getStaticPaths() {
+  return (['featured-projects', 'contact'] as const).map(entry => ({
+    params: { section: entry }, props: { entry },
+  }));
+}
+---
+<Home entry={Astro.props.entry} />

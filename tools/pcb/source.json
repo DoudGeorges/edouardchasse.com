@@ -1,0 +1,26 @@
+{
+  "repository": "mjbots/moteus",
+  "revision": "adc80789fd9723c13d278740ef56f881687efd93",
+  "board": "hw/c1/moteus_c1.kicad_pcb",
+  "originMm": [
+    150,
+    100
+  ],
+  "widthMm": 38,
+  "stockLibraryVariable": "KICAD6_3DMODEL_DIR",
+  "files": {
+    "LICENSE": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+    "hw/c1/moteus_c1.kicad_pcb": "44db81b0d2b81179ac0a7abb50b4124ce913abac",
+    "hw/c1/3d/21-0487A_MXM.step": "a5b5c25803f521587e358e28b37a154f721c8b61",
+    "hw/c1/3d/IND_4018-WE-LQS_WRE.step": "d91064e0c28a2d2e798242ae84901e8f25c5be0b",
+    "hw/c1/3d/RTA0040B.stp": "6e845e1ac952c1393dda8f307155e14a30c8ad2e",
+    "hw/c1/3d/S3B-PH-SM4-TB_LF__SN_.step": "3abde43ca0a1c3e52665085618dba075af0fae9f",
+    "hw/c1/3d/S6B-ZR-SM4A-TF_LF__SN_.step": "a2070c2092d91ab3c1fd4d79f1bd054779250d57",
+    "hw/c1/3d/SM07B-GHS-TB-LF--SN---3DModel-STEP-56544.STEP": "cfab45fde2cfb0b41ff35e60ac3187b5774c0a7e",
+    "hw/c1/3d/SOD-523_STM.step": "a6d9eab08d448fe99c12a577133f5cea15dc42e8",
+    "hw/c1/3d/TSON Advance.step": "f66cfb2cd3d0c4a35059cbc84fce56bf414bc184",
+    "hw/c1/3d/TSSOP14_OSM.step": "6357e80fd365ca34dd6fc6a772f871796d5579ff",
+    "hw/c1/3d/UFQFPN-48_7X7X0P55MM.step": "497acbda0a88bd7d0f5988bcd858d788dca95989",
+    "hw/c1/3d/XT30PW-M.step": "b1583c9ad5321441075d8c4b3873b992498cc5ce"
+  }
+}

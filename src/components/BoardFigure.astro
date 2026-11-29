@@ -1,0 +1,27 @@
+---
+import assets from '../scene/assets.json';
+import hardware from '../data/hardware.json';
+import overviewPreview from '../assets/pcb-overview.webp?inline';
+import restPreview from '../assets/pcb-rest.webp?inline';
+
+interface Props { entry?: 'featured-projects' | 'contact'; }
+const { entry } = Astro.props;
+const resting = assets.posters.at(-1)!;
+const opening = entry ? resting : assets.posters[0]!;
+const previews = `--rest-preview:url("${restPreview}");--opening-preview:url("${overviewPreview}")`;
+---
+<figure class="board-figure" data-board data-mode="poster" data-resting-poster={entry ? true : undefined} style={previews}>
+  <div class="board-frame" role="img" aria-label={hardware.alt}>
+    <picture aria-hidden="true">
+      <source media="(width < 1024px), (height < 480px), (hover: none) and (pointer: coarse), (prefers-reduced-motion: reduce)"
+        srcset={`${resting.small} 640w, ${resting.large} 1280w`}
+        sizes="(max-width: 540px) 92vw, (max-height: 479px) 26rem, (max-width: 1023px) min(90vw, 60rem), (hover: none) and (pointer: coarse) min(90vw, 60rem), (max-height: 620px) 26rem, (min-width: 1504px) 47rem, 50vw" />
+      <img class="board-poster" src={opening.small} srcset={`${opening.small} 640w, ${opening.large} 1280w`}
+        sizes="(max-height: 620px) 26rem, (min-width: 1504px) 47rem, 50vw" width="1280" height="960" draggable="false"
+        alt="" fetchpriority="high" decoding="async" />
+    </picture>
+    <canvas class="board-canvas" aria-hidden="true" draggable="false"></canvas>
+  </div>
+  <figcaption class="board-caption"><a href={hardware.sourceUrl} draggable="false">Placeholder</a></figcaption>
+</figure>
+<script>import '../scene/scroll';</script>

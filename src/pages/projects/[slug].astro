@@ -1,0 +1,42 @@
+---
+import { render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import Layout from '../../components/Layout.astro';
+import ProjectDate from '../../components/ProjectDate.astro';
+import ProjectLinks from '../../components/ProjectLinks.astro';
+import ProjectBreadcrumbs from '../../components/ProjectBreadcrumbs.astro';
+import { getProjects } from '../../data/projects';
+
+export async function getStaticPaths() {
+  return (await getProjects()).map(entry => ({ params: { slug: entry.id }, props: { entry } }));
+}
+interface Props { entry: CollectionEntry<'projects'>; }
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const project = entry.data;
+const image = project.socialImage && { src: project.socialImage.image.src, alt: project.socialImage.alt };
+---
+<Layout title={project.title} description={project.summary} type="article" image={image}>
+  <article class="wrap page">
+    <ProjectBreadcrumbs title={project.title} />
+    <header class="case-heading">
+      <h1 class="display-title" draggable="false">{project.title}</h1>
+      <p class="lead">{project.summary}</p>
+    </header>
+    <div class="case-body">
+      <aside class="case-details" aria-label="Project Details">
+        <dl class="case-facts">
+          <div><dt>Context</dt><dd class="project-context">{project.context}</dd></div>
+          <div><dt>Date</dt><dd><ProjectDate date={project.date} /></dd></div>
+          {project.recognition && <div><dt>Recognition</dt><dd>{project.recognition}</dd></div>}
+          <div><dt>Tools</dt><dd>{project.tools.join(', ')}</dd></div>
+        </dl>
+        <ProjectLinks project={project} />
+      </aside>
+      <div class="prose">
+        <section><h2>Approach</h2><Content /></section>
+        <section><h2>Outcome</h2><p>{project.outcome}</p></section>
+      </div>
+    </div>
+  </article>
+</Layout>

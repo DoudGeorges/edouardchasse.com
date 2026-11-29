@@ -1,0 +1,13 @@
+---
+interface Props { title?: string; }
+const { title } = Astro.props;
+---
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol>
+    <li><a href="/" data-astro-prefetch draggable="false">Home</a></li>
+    <li><span aria-hidden="true">/</span>{title
+      ? <a href="/projects/" data-astro-prefetch draggable="false">Projects</a>
+      : <span aria-current="page">Projects</span>}</li>
+    {title && <li><span aria-hidden="true">/</span><span aria-current="page">{title}</span></li>}
+  </ol>
+</nav>

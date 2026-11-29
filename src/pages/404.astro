@@ -1,0 +1,13 @@
+---
+import Layout from '../components/Layout.astro';
+---
+<Layout title="Page Not Found" description="There's no page at this address." noindex>
+  <section class="wrap page missing-page" aria-labelledby="missing-title">
+    <p class="missing-status" draggable="false">404</p>
+    <div class="missing-copy">
+      <h1 class="display-title" id="missing-title" draggable="false">Page Not Found</h1>
+      <p class="lead">There's no page at this address.</p>
+      <a class="primary-action" href="/" data-astro-prefetch draggable="false">Return Home</a>
+    </div>
+  </section>
+</Layout>

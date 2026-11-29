@@ -1,0 +1,11 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import InlineSeparator from './InlineSeparator.astro';
+interface Props { project: CollectionEntry<'projects'>['data']; }
+const { project } = Astro.props;
+const labels = { devpost: 'View Devpost', paper: 'View Paper' } as const;
+---
+<div class="project-links inline-group">
+  <a class="text-link" href={project.source}>View GitHub</a>
+  {project.evidence && <><InlineSeparator /><a class="text-link" href={project.evidence.url}>{labels[project.evidence.kind]}</a></>}
+</div>
