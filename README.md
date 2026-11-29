@@ -1,6 +1,6 @@
-# [Édouard Chassé](https://edouardchasse.com)
+# [edouardchasse.com](https://edouardchasse.com)
 
-I'm an electrical engineering student at McGill. This is where I write about my projects, from a Bluetooth controller for LED strips to Chalkolate, a lecture assistant that checks handwritten equations.
+My personal website and engineering portfolio.
 
 ## Tech Stack
 
