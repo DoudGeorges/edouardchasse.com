@@ -1,5 +1,16 @@
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const featured = document.getElementById("featured-projects");
+if (featured && "ResizeObserver" in window) {
+  const group = featured.querySelector<HTMLElement>(".home-section")!;
+  const measureGroup = () =>
+    featured.style.setProperty(
+      "--reading-height",
+      `${group.getBoundingClientRect().height}px`,
+    );
+  measureGroup();
+  new ResizeObserver(measureGroup).observe(group);
+}
+
 let animation = 0;
 let destinationY = 0;
 let gestureDirection: number | undefined;

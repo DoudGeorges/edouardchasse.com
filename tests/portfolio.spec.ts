@@ -779,6 +779,16 @@ test("the shared headings, undivided featured rows and text-only footer use the 
   await expect(page.locator("h1")).toHaveCSS("font-style", "normal");
   expect(await tracking("h1")).toBeCloseTo(homeTracking, 3);
   await expect(page.locator("h1")).toHaveCSS("text-align", "center");
+  expect(
+    await page.locator(".project-list, .project-row").evaluateAll((items) =>
+      items.every((item) => {
+        const style = getComputedStyle(item);
+        return (
+          style.borderTopWidth === "0px" && style.borderBottomWidth === "0px"
+        );
+      }),
+    ),
+  ).toBe(true);
 });
 
 test("the contact rows share the navigation edges and the same underline", async ({
@@ -936,9 +946,9 @@ test("small screens reflow, keyboard access and script-free navigation work", as
       .click();
     await expect(offline).toHaveURL(/\/contact\/$/);
     await expect(offline.locator(".email")).toBeInViewport();
-    await expect(offline.locator(".board-frame")).toBeInViewport({
-      ratio: 0.99,
-    });
+    await expect(
+      offline.getByRole("link", { name: "All Projects" }),
+    ).toBeInViewport({ ratio: 0.99 });
     await offline.getByRole("link", { name: "Chalkolate" }).click();
     await expect(
       offline.getByRole("heading", { name: "Approach", exact: true }),

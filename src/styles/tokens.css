@@ -71,7 +71,6 @@
       var(--type-section) * var(--leading-title) + var(--type-meta) *
       var(--leading-ui)
   );
-  --stage-height: calc(var(--home-view) - var(--contact-band) - var(--space-1));
 }
 @media (max-width: 1320px) {
   :root {

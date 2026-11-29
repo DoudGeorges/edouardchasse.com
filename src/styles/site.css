@@ -353,8 +353,10 @@ canvas {
   .board-poster {
     opacity: 1;
   }
-  /* Firefox scrolls a previously offscreen autofocus target on section entry. */
-  .story:has(.featured-chapter[data-section-entry]) .hero {
+  /* Native autofocus centers the reading window. Firefox also needs the target
+     to start below the fold when opening the section directly. */
+  .story:has(.featured-chapter[data-section-entry]) .hero,
+  .featured-chapter[data-section-entry] .featured-window {
     min-height: var(--home-view);
   }
 }
@@ -399,17 +401,16 @@ canvas {
   justify-items: start;
 }
 .project-list {
+  display: grid;
+  row-gap: var(--section-space);
   list-style: none;
   padding: 0;
-  border-bottom: var(--rule) solid var(--line);
 }
 .project-row {
   display: grid;
   grid-template-columns: var(--columns);
   gap: var(--column-gap);
   align-items: baseline;
-  padding-block: var(--row-space);
-  border-top: var(--rule) solid var(--line);
 }
 .project-heading {
   display: grid;
@@ -453,16 +454,12 @@ canvas {
   min-height: var(--space-6);
 }
 .project-list-compact {
-  display: grid;
   width: 100%;
   gap: var(--feature-gap);
-  border: 0;
 }
 .project-list-compact .project-row {
   grid-template-columns: 1fr;
   gap: var(--space-2);
-  padding: 0;
-  border: 0;
 }
 .home-section > .text-link {
   min-height: var(--space-6);
@@ -544,7 +541,6 @@ canvas {
 .index-heading {
   justify-items: center;
   text-align: center;
-  margin-bottom: var(--row-space);
 }
 .case-heading h1 {
   max-width: 20ch;
@@ -698,15 +694,16 @@ canvas {
 }
 @media (width < 1024px), (height < 480px), (hover: none) and (pointer: coarse) {
   .home-wrap {
-    padding-bottom: calc(var(--end-gap) + var(--contact-travel));
+    padding-bottom: var(--section-space);
   }
   .story {
     display: flex;
     flex-direction: column;
+    row-gap: var(--feature-gap);
   }
   .hero {
     min-height: 0;
-    padding-block: var(--section-space);
+    padding-block: var(--section-space) 0;
   }
   .hero-intro {
     max-width: var(--measure);
@@ -719,23 +716,33 @@ canvas {
     height: auto;
     display: block;
     align-self: stretch;
-    padding-top: var(--feature-gap);
   }
   .board-figure {
     width: min(
       100%,
-      var(--max-width),
       max(
         var(--space-9),
         calc(
-          (var(--stage-height) - var(--caption-height) - var(--end-gap)) * 4 / 3
+          (var(--home-view) - var(--caption-height) - 2 * var(--feature-gap)) *
+            4 / 3
         )
       )
     );
     margin-inline: auto;
   }
+  .featured-chapter {
+    /* Center the reading group on arrival. Only the larger of the landing
+       inset and the footer's travel needs space below All Projects. */
+    --reading-inset: max(
+      0px,
+      (var(--home-view) - var(--reading-height, var(--home-view))) / 2
+    );
+    scroll-margin-top: calc(var(--reading-inset) - var(--space-5));
+    margin-bottom: max(var(--reading-inset), var(--contact-travel));
+  }
   .featured-window {
     position: static;
+    min-height: 0;
   }
   .featured-chapter::after {
     display: none;

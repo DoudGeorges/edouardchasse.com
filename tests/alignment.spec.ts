@@ -222,7 +222,7 @@ for (const viewport of [
             const doc = document.documentElement,
               footer = document.querySelector("footer")!;
             const main = document.querySelector("main")!,
-              paper = main.querySelector(".page, .board-figure")!;
+              paper = main.querySelector(".page, .home-section")!;
             const header = document
               .querySelector(".masthead")!
               .getBoundingClientRect();

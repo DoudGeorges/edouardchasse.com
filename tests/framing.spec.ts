@@ -245,7 +245,7 @@ test("each responsive poster contains the complete rendered silhouette", async (
   }
 });
 
-test("the resting still and contact fit together on small and landscape screens", async ({
+test("the stacked Home page frames one resting PCB between the intro and Featured Projects", async ({
   page,
 }) => {
   for (const [width, height] of [
@@ -255,27 +255,38 @@ test("the resting still and contact fit together on small and landscape screens"
     [844, 390],
   ]) {
     await page.setViewportSize({ width: width!, height: height! });
-    await page.goto("/#contact");
+    await page.goto("/");
+    const figure = page.locator("[data-board]");
+    await expect(figure).toHaveCount(1);
+    await expect(figure.locator("canvas")).toHaveCount(1);
     const poster = page.locator(".board-poster");
     await poster.evaluate((img) => (img as HTMLImageElement).decode());
     expect(
       await poster.evaluate((img) => (img as HTMLImageElement).currentSrc),
     ).toMatch(/rest-\d+\.webp$/);
-    const visible = await page.evaluate(() => {
-      const frame = document
-        .querySelector(".board-frame")!
-        .getBoundingClientRect();
-      const bar = document.querySelector(".masthead")!.getBoundingClientRect();
-      const footer = document
-        .querySelector("#contact")!
-        .getBoundingClientRect();
-      return (
-        frame.top >= bar.bottom - 1 &&
-        frame.bottom <= footer.top &&
-        footer.bottom <= innerHeight + 1
-      );
+    await figure.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    const layout = await page.evaluate(() => {
+      const rect = (selector: string) =>
+        document.querySelector(selector)!.getBoundingClientRect();
+      const stage = rect(".stage"),
+        frame = rect(".board-frame"),
+        caption = rect(".board-caption a");
+      return {
+        introGap: stage.top - rect(".hero-actions").bottom,
+        featuredGap: rect("#featured-title").top - stage.bottom,
+        contactGap: rect("footer").top - rect(".home-section > a").bottom,
+        headerClearance: frame.top - rect(".masthead").bottom,
+        bottomClearance: innerHeight - caption.bottom,
+        captionOffset:
+          (caption.left + caption.right - frame.left - frame.right) / 2,
+      };
     });
-    expect(visible, width + " × " + height).toBe(true);
+    expect(layout.introGap).toBeGreaterThan(0);
+    expect(layout.featuredGap).toBeCloseTo(layout.introGap, 1);
+    expect(layout.contactGap).toBeGreaterThan(0);
+    expect(layout.headerClearance).toBeGreaterThanOrEqual(-1);
+    expect(layout.bottomClearance).toBeGreaterThanOrEqual(-1);
+    expect(Math.abs(layout.captionOffset)).toBeLessThan(1);
   }
 });
 
