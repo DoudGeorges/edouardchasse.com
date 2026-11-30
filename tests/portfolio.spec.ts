@@ -445,7 +445,7 @@ test("type roles and the interface palette agree across routes and breakpoints",
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const roles = {
-    display: ".display-title, .missing-status",
+    display: ".display-title, .status-label",
     section: ".section-title",
     item: ".item-title, .prose h2",
     lead: ".lead, .hero-intro, .wordmark, .email",
@@ -458,7 +458,7 @@ test("type roles and the interface palette agree across routes and breakpoints",
     { width: 1080, height: 1400 },
   ]) {
     await page.setViewportSize(viewport);
-    for (const url of [...routes.map(([route]) => route!), "/404.html"]) {
+    for (const url of [...routes.map(([route]) => route!), "/404.html", "/shh/"]) {
       await page.goto(url);
       const mismatches = await page.evaluate(
         ({ roles, palette }) => {
@@ -957,6 +957,9 @@ test("small screens reflow, keyboard access and script-free navigation work", as
     await expect(
       offline.getByRole("heading", { name: "Approach", exact: true }),
     ).toBeVisible();
+    await offline.goto("/shh/");
+    await expect(offline.getByRole("status")).toContainText("Turn on JavaScript to save your preference");
+    await expect(offline.getByRole("link", { name: "Return Home" })).toHaveAttribute("href", "/");
   } finally {
     await context.close();
   }

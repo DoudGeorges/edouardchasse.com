@@ -93,7 +93,7 @@ a:focus-visible {
 .copyright,
 .board-figure,
 .board-figure a,
-.missing-status,
+.status-label,
 .primary-action,
 img,
 canvas {
@@ -194,7 +194,7 @@ canvas {
 }
 .display-title,
 .section-title,
-.missing-status {
+.status-label {
   font-family: var(--display);
   font-weight: var(--regular);
   font-kerning: normal;
@@ -202,7 +202,7 @@ canvas {
   color: var(--ink);
 }
 .display-title,
-.missing-status {
+.status-label {
   font-size: var(--type-display);
   line-height: var(--leading-display);
 }
@@ -581,21 +581,21 @@ canvas {
   display: grid;
   gap: var(--space-4);
 }
-.missing-page {
+.status-page {
   display: grid;
   grid-template-columns: var(--columns);
   gap: var(--column-gap);
   align-items: center;
 }
-.missing-status {
+.status-label {
   color: var(--green);
 }
-.missing-copy {
+.status-copy {
   display: grid;
   justify-items: start;
   gap: var(--space-5);
 }
-.missing-copy .display-title {
+.status-copy .display-title {
   text-wrap: balance;
 }
 
@@ -750,10 +750,10 @@ canvas {
 }
 @media (max-width: 760px) {
   .case-body,
-  .missing-page {
+  .status-page {
     grid-template-columns: 1fr;
   }
-  .missing-page {
+  .status-page {
     align-content: center;
   }
   .project-row {

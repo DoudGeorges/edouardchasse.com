@@ -368,6 +368,7 @@ for (const [orientation, viewport, insets] of [
         for (const path of [
           ...portfolioRoutes,
           "/404.html",
+          "/shh/",
           "/featured-projects/",
           "/contact/",
         ]) {

@@ -1,13 +1,13 @@
 ---
 import Layout from '../components/Layout.astro';
+import StatusMessage from '../components/StatusMessage.astro';
+
+const title = 'Page Not Found';
+const description = "There's no page at this address.";
 ---
-<Layout title="Page Not Found" description="There's no page at this address." noindex>
-  <section class="wrap page missing-page" aria-labelledby="missing-title">
-    <p class="missing-status" draggable="false">404</p>
-    <div class="missing-copy">
-      <h1 class="display-title" id="missing-title" draggable="false">Page Not Found</h1>
-      <p class="lead">There's no page at this address.</p>
-      <a class="primary-action" href="/" data-astro-prefetch draggable="false">Return Home</a>
-    </div>
-  </section>
+<Layout title={title} description={description} robots="noindex, follow">
+  <StatusMessage title={title} headingId="missing-title">
+    <Fragment slot="label">404</Fragment>
+    {description}
+  </StatusMessage>
 </Layout>

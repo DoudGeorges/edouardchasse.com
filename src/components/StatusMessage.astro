@@ -1,0 +1,12 @@
+---
+interface Props { title: string; headingId: string; }
+const { title, headingId } = Astro.props;
+---
+<section class="wrap page status-page" aria-labelledby={headingId}>
+  <p class="status-label" draggable="false"><slot name="label" /></p>
+  <div class="status-copy">
+    <h1 class="display-title" id={headingId} draggable="false">{title}</h1>
+    <p class="lead"><slot /></p>
+    <a class="primary-action" href="/" data-astro-prefetch draggable="false">Return Home</a>
+  </div>
+</section>

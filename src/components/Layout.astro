@@ -14,17 +14,19 @@ interface Props {
   type?: 'website' | 'article';
   image?: { src: string; alt: string };
   homeEntry?: 'featured-projects' | 'contact';
-  noindex?: boolean;
+  robots?: 'noindex, follow' | 'noindex, nofollow';
+  analytics?: boolean;
 }
-const { title, description = profile.intro, type = 'website', homeEntry, noindex = false,
+const { title, description = profile.intro, type = 'website', homeEntry, robots, analytics = true,
   image = { src: assets.posters[0]!.large, alt: hardware.alt },
 } = Astro.props;
 const pageTitle = title ? `${title} · ${profile.name}` : profile.name;
 const path = Astro.url.pathname;
 const canonical = new URL(homeEntry ? '/' : path, Astro.site);
+const robotsDirective = robots ?? (homeEntry ? 'noindex, follow' : undefined);
 const umamiScriptUrl = import.meta.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL;
 const umamiWebsiteId = import.meta.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
-const analyticsEnabled = process.env.NODE_ENV === 'production' && umamiScriptUrl && umamiWebsiteId;
+const analyticsEnabled = analytics && process.env.NODE_ENV === 'production' && umamiScriptUrl && umamiWebsiteId;
 const projectsCurrent = path === '/projects/' ? 'page' : path.startsWith('/projects/') ? 'location' : undefined;
 const colors = Object.entries(palette).map(([name, color]) => `--${name}:${color}`).join(';');
 ---
@@ -43,7 +45,7 @@ const colors = Object.entries(palette).map(([name, color]) => `--${name}:${color
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {(noindex || homeEntry) && <meta name="robots" content="noindex, follow" />}
+    {robotsDirective && <meta name="robots" content={robotsDirective} />}
     <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin="anonymous" />
     <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin="anonymous" />
     <meta property="og:title" content={pageTitle} />
@@ -55,7 +57,7 @@ const colors = Object.entries(palette).map(([name, color]) => `--${name}:${color
     <meta property="og:image:alt" content={image.alt} />
   </head>
   <body id="top" tabindex="-1">
-    <a class="skip" href={noindex ? '' : canonical.pathname} data-scroll-to="main" draggable="false" tabindex="0">Skip to Content</a>
+    <a class="skip" href={robots ? '' : canonical.pathname} data-scroll-to="main" draggable="false" tabindex="0">Skip to Content</a>
     <header class="masthead">
       <div class="wrap masthead-inner">
         <a class="wordmark" href="/" data-scroll-to={path === '/' ? 'top' : undefined} data-astro-prefetch draggable="false">{profile.name}</a>

@@ -13,7 +13,7 @@ test("portfolio pages keep the UTM parameters supplied in a link", async ({ page
   await expect(page.getByRole("link", { name: "View GitHub" })).toHaveAttribute("data-umami-event-project", "chalkolate");
 });
 
-test("opening the opt-out page excludes this browser before tracking", async ({ page }) => {
+test("opening the opt-out page excludes this browser before tracking", async ({ page, baseURL }) => {
   const trackerRequests: string[] = [];
   await page.route(trackerRoute, async (route) => {
     trackerRequests.push(route.request().url());
@@ -23,8 +23,14 @@ test("opening the opt-out page excludes this browser before tracking", async ({ 
   await page.goto("/shh");
   await expect(page).toHaveURL(/\/shh\/$/);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
+  await expect(page.locator("html[data-analytics-script], html[data-analytics-website]")).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Main Navigation" }).getByRole("link")).toHaveText(["Home", "Projects"]);
+  const contactLinks = page.getByRole("contentinfo", { name: "Contact" }).getByRole("link");
+  await expect(contactLinks).toHaveText([/@/, "GitHub", "LinkedIn"]);
+  await expect(page.locator(".status-label")).toHaveText("Off");
   await expect(page.getByRole("status")).toContainText("are excluded in this browser");
-  await page.goto("/projects/");
+  await page.getByRole("link", { name: "Return Home" }).click();
+  await expect(page).toHaveURL(new URL("/", baseURL).href);
   expect(await page.evaluate(() => localStorage.getItem("umami.disabled"))).toBe("1");
   expect(trackerRequests).toEqual([]);
 });
@@ -37,6 +43,7 @@ test("the opt-out page reports when the preference cannot be saved", async ({ pa
     });
   });
   await page.goto("/shh/");
+  await expect(page.locator(".status-label")).toHaveText("Retry");
   await expect(page.getByRole("status")).toContainText("could not save");
 });
 
