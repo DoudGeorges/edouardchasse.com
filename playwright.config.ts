@@ -9,6 +9,13 @@ export default defineConfig({
   reporter: "list",
   use: {
     baseURL,
+    storageState: {
+      cookies: [],
+      origins: ["https://edouardchasse.com", "http://edouardchasse.com"].map((origin) => ({
+        origin,
+        localStorage: [{ name: "umami.disabled", value: "1" }],
+      })),
+    },
     viewport: { width: 1440, height: 900 },
     screenshot: "only-on-failure",
   },

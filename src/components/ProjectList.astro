@@ -9,12 +9,12 @@ const Title = compact ? 'h3' : 'h2';
 <ul class:list={['project-list', { 'project-list-compact': compact }]}>
   {projects.map(({ id, data }) => <li class="project-row">
     <div class="project-heading">
-      <Title class="item-title"><a href={`/projects/${id}/`} data-astro-prefetch draggable="false">{data.title}</a></Title>
+      <Title class="item-title"><a href={`/projects/${id}/`} data-portfolio-click="project-open" data-project={id} data-placement={compact ? 'featured' : 'index'} data-astro-prefetch draggable="false">{data.title}</a></Title>
       <ProjectByline project={data} />
     </div>
     <div class="project-description">
       <p class="project-summary">{data.summary}{data.recognition && <> {data.recognition}.</>}</p>
-      {!compact && <ProjectLinks project={data} />}
+      {!compact && <ProjectLinks project={data} slug={id} placement="index" />}
     </div>
   </li>)}
 </ul>

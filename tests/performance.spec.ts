@@ -110,6 +110,8 @@ test("measure cold mobile navigation and the desktop camera path", async ({
       "--output=json",
       "--output-path=" + report,
       "--only-categories=performance,accessibility",
+      "--blocked-url-patterns=*/stats/*",
+      "--blocked-url-patterns=*://stats.edouardchasse.com/*",
       "--chrome-flags=--headless --no-first-run --disable-extensions",
     ],
     {

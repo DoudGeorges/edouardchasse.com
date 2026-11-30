@@ -18,8 +18,8 @@ const nameRuns = profile.name.split(/(?<=a)(?=ssé)/u);
         <h1 class="display-title name-title" id="home-title" draggable="false" aria-label={profile.name}>{nameRuns.map(run => <span>{run}</span>)}</h1>
         <p class="hero-intro">{profile.intro}</p>
         <div class="hero-actions">
-          <a class="primary-action" href="/featured-projects/" data-scroll-to="featured-projects" draggable="false">Featured Projects</a>
-          <a class="text-link" href="/contact/" data-scroll-to="contact" draggable="false">Contact</a>
+          <a class="primary-action" href="/featured-projects/" data-scroll-to="featured-projects" data-portfolio-click="section-jump" draggable="false">Featured Projects</a>
+          <a class="text-link" href="/contact/" data-scroll-to="contact" data-portfolio-click="section-jump" draggable="false">Contact</a>
         </div>
       </section>
       <div class="stage" data-stage><BoardFigure entry={entry} /></div>
@@ -27,9 +27,9 @@ const nameRuns = profile.name.split(/(?<=a)(?=ssé)/u);
         autofocus={entry === 'featured-projects'} data-section-entry={entry === 'featured-projects' || undefined}>
         <div class="featured-window">
           <div class="home-section">
-            <h2 class="section-title" id="featured-title" draggable="false">Featured Projects</h2>
+            <h2 class="section-title" id="featured-title" data-portfolio-view="featured-view" draggable="false">Featured Projects</h2>
             <ProjectList projects={featured} compact />
-            <a class="text-link" href="/projects/" data-astro-prefetch draggable="false">All Projects</a>
+            <a class="text-link" href="/projects/" data-portfolio-click="project-index-open" data-placement="featured" data-astro-prefetch draggable="false">All Projects</a>
           </div>
         </div>
       </section>

@@ -24,11 +24,14 @@ const path = Astro.url.pathname;
 const canonical = new URL(homeEntry ? '/' : path, Astro.site);
 const umamiScriptUrl = import.meta.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL;
 const umamiWebsiteId = import.meta.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
+const analyticsEnabled = process.env.NODE_ENV === 'production' && umamiScriptUrl && umamiWebsiteId;
 const projectsCurrent = path === '/projects/' ? 'page' : path.startsWith('/projects/') ? 'location' : undefined;
 const colors = Object.entries(palette).map(([name, color]) => `--${name}:${color}`).join(';');
 ---
 <!doctype html>
-<html lang="en" style={colors}>
+<html lang="en" style={colors}
+  data-analytics-script={analyticsEnabled ? new URL(umamiScriptUrl, canonical.origin).href : undefined}
+  data-analytics-website={analyticsEnabled ? umamiWebsiteId : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -58,7 +61,7 @@ const colors = Object.entries(palette).map(([name, color]) => `--${name}:${color
         <a class="wordmark" href="/" data-scroll-to={path === '/' ? 'top' : undefined} data-astro-prefetch draggable="false">{profile.name}</a>
         <nav aria-label="Main Navigation">
           <a href="/" data-scroll-to={path === '/' ? 'top' : undefined} aria-current={path === '/' || homeEntry ? 'page' : undefined} data-astro-prefetch="viewport" draggable="false">Home</a>
-          <a href="/projects/" data-scroll-to={path === '/projects/' ? 'top' : undefined} aria-current={projectsCurrent} data-astro-prefetch="viewport" draggable="false">Projects</a>
+          <a href="/projects/" data-scroll-to={path === '/projects/' ? 'top' : undefined} aria-current={projectsCurrent} data-portfolio-click={path !== '/projects/' ? 'project-index-open' : undefined} data-placement="navigation" data-astro-prefetch="viewport" draggable="false">Projects</a>
         </nav>
       </div>
     </header>
@@ -71,8 +74,10 @@ const colors = Object.entries(palette).map(([name, color]) => `--${name}:${color
     </div>
     <script>
       import '../navigation/sections';
+      import { startPortfolioAnalytics } from '../analytics/portfolio';
       import palette from '../styles/palette.json';
 
+      startPortfolioAnalytics();
       const touchTheme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"][media]')!;
       if (matchMedia(touchTheme.media).matches) {
         const contact = document.getElementById('contact')!;
@@ -83,22 +88,5 @@ const colors = Object.entries(palette).map(([name, color]) => `--${name}:${color
         }, { rootMargin: '0px 0px -1px' }).observe(contact);
       }
     </script>
-    {process.env.NODE_ENV === 'production' && umamiScriptUrl && umamiWebsiteId && (
-      <script is:inline define:vars={{
-        scriptUrl: new URL(umamiScriptUrl, canonical.origin).href,
-        umamiWebsiteId, siteHost: canonical.hostname,
-      }}>
-        if (location.hostname === siteHost) {
-          document.addEventListener('DOMContentLoaded', () => {
-            const tracker = document.createElement('script');
-            tracker.async = true;
-            tracker.fetchPriority = 'low';
-            tracker.src = scriptUrl;
-            tracker.dataset.websiteId = umamiWebsiteId;
-            document.head.append(tracker);
-          }, { once: true });
-        }
-      </script>
-    )}
   </body>
 </html>

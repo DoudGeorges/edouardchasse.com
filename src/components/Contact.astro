@@ -8,7 +8,7 @@ const { entry = false } = Astro.props;
   autofocus={entry} data-section-entry={entry || undefined}>
   <div class="wrap contact-inner">
     <div class="contact-row contact-primary">
-      <h2 class="section-title" id="contact-heading" draggable="false">Contact</h2>
+      <h2 class="section-title" id="contact-heading" data-portfolio-view="contact-view" draggable="false">Contact</h2>
       <address><a class="email" draggable="false" href={`mailto:${profile.contact}`} data-umami-event="contact-email">{profile.contact}</a></address>
     </div>
     <div class="contact-row contact-secondary">

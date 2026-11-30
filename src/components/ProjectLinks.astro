@@ -1,11 +1,12 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import InlineSeparator from './InlineSeparator.astro';
-interface Props { project: CollectionEntry<'projects'>['data']; }
-const { project } = Astro.props;
+interface Props { project: CollectionEntry<'projects'>['data']; slug: string; placement: 'index' | 'article'; }
+const { project, slug, placement } = Astro.props;
+const context = { 'data-umami-event-project': slug, 'data-umami-event-placement': placement };
 const labels = { devpost: 'View Devpost', paper: 'View Paper' } as const;
 ---
 <div class="project-links inline-group">
-  <a class="text-link" href={project.source} data-umami-event="project-github">View GitHub</a>
-  {project.evidence && <><InlineSeparator /><a class="text-link" href={project.evidence.url} data-umami-event={`project-${project.evidence.kind}`}>{labels[project.evidence.kind]}</a></>}
+  <a class="text-link" href={project.source} data-umami-event="project-github" {...context}>View GitHub</a>
+  {project.evidence && <><InlineSeparator /><a class="text-link" href={project.evidence.url} data-umami-event={`project-${project.evidence.kind}`} {...context}>{labels[project.evidence.kind]}</a></>}
 </div>

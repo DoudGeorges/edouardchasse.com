@@ -23,6 +23,10 @@ export default {
     if (!route.methods.includes(request.method)) {
       return new Response(null, { status: 405, headers: { Allow: route.methods.join(", ") } });
     }
+    // Local and preview Workers share this code with the production collector proxy.
+    if (route.path === "/api/send" && url.origin !== "https://edouardchasse.com") {
+      return new Response(null, { status: 204 });
+    }
 
     const headers = new Headers();
     for (const name of trackerHeaders) {

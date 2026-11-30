@@ -918,6 +918,8 @@ test("small screens reflow, keyboard access and script-free navigation work", as
   const phone = { width: 320, height: 700 };
   const context = await browser.newContext({
     javaScriptEnabled: false,
+    // Firefox needs JavaScript to restore localStorage, and this context cannot run the tracker.
+    storageState: { cookies: [], origins: [] },
     baseURL,
     viewport: phone,
   });
